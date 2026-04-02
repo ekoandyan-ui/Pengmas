@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — Fikri Organizer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+  
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg, #0f0700 0%, #2d1508 50%, #0f0700 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(201,168,76,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  
+  .login-card {
+    background: rgba(255,255,255,0.97);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 420px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.3);
+  }
+  
+  .login-header {
+    background: linear-gradient(135deg, #5C3D11, #8B6914, #C9A84C, #8B6914);
+    padding: 40px 40px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .login-icon {
+    width: 70px; height: 70px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    margin: 0 auto 16px;
+    position: relative; z-index: 1;
+    backdrop-filter: blur(4px);
+  }
+  .login-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: #fff;
+    position: relative; z-index: 1;
+  }
+  .login-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 4px;
+    position: relative; z-index: 1;
+  }
+  
+  .login-body {
+    padding: 40px;
+  }
+  
+  .field-group { margin-bottom: 22px; }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #E5E7EB;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: #111827;
+    background: #FAFAFA;
+    outline: none;
+    transition: all 0.2s;
+  }
+  input:focus {
+    border-color: #C9A84C;
+    box-shadow: 0 0 0 4px rgba(201,168,76,0.12);
+    background: #fff;
+  }
+  
+  .btn-login {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #8B6914, #C9A84C, #8B6914);
+    background-size: 200% 100%;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 8px;
+  }
+  .btn-login:hover {
+    background-position: 100% 0;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(139,105,20,0.4);
+  }
+  .btn-login:disabled { opacity: 0.6; transform: none; cursor: not-allowed; }
+  
+  .alert-error {
+    background: #FEE2E2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .alert-error.show { display: flex; align-items: center; gap: 8px; }
+  
+  .back-link {
+    text-align: center;
+    margin-top: 20px;
+  }
+  .back-link a {
+    color: #9CA3AF;
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .back-link a:hover { color: #C9A84C; }
+</style>
+</head>
+<body>
+<div class="login-card">
+  <div class="login-header">
+    <div class="login-icon">🔐</div>
+    <div class="login-title">Portal Admin</div>
+    <div class="login-sub">Fikri Organizer — Panel Manajemen</div>
+  </div>
+  <div class="login-body">
+    <div class="alert-error" id="alert">
+      <span>⚠️</span>
+      <span id="alert-msg"></span>
+    </div>
+    <form id="loginForm" novalidate>
+      <div class="field-group">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Masukkan username" autocomplete="username" required>
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-login" id="loginBtn">Masuk ke Dashboard</button>
+    </form>
+    <div class="back-link">
+      <a href="/">← Kembali ke Form</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const alert = document.getElementById('alert');
+    const alertMsg = document.getElementById('alert-msg');
+    alert.classList.remove('show');
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = 'Memverifikasi...';
+    
+    const formData = new FormData(e.target);
+    const body = Object.fromEntries(formData);
+    
+    try {
+      const res = await fetch('/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data.success) {
+        window.location.href = '/admin/dashboard';
+      } else {
+        alert.classList.add('show');
+        alertMsg.textContent = data.message;
+        btn.disabled = false; btn.textContent = 'Masuk ke Dashboard';
+      }
+    } catch {
+      alert.classList.add('show');
+      alertMsg.textContent = 'Terjadi kesalahan koneksi.';
+      btn.disabled = false; btn.textContent = 'Masuk ke Dashboard';
+    }
+  });
+</script>
+</body>
+</html>

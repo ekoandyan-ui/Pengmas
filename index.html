@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembuatan Sertifikat Pengabdian Masyarakat — Fikri Organizer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+  
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #FFD700;
+    --gold-dark: #8B6914;
+    --brown: #5C3D11;
+    --cream: #FDF6E3;
+    --white: #FFFFFF;
+    --gray: #6B7280;
+    --error: #DC2626;
+    --success: #16A34A;
+  }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg, #1a0f00 0%, #3d2010 50%, #1a0f00 100%);
+    min-height: 100vh;
+    padding: 0;
+  }
+  
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(201,168,76,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(201,168,76,0.06) 0%, transparent 50%),
+      repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(201,168,76,0.02) 40px, rgba(201,168,76,0.02) 41px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  .page-wrapper {
+    position: relative; z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+  
+  /* Header */
+  .org-header {
+    text-align: center;
+    padding: 32px 0 24px;
+    margin-bottom: 8px;
+  }
+  .org-logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 16px;
+    padding: 14px 28px;
+    margin-bottom: 16px;
+  }
+  .org-logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, #C9A84C, #8B6914);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .org-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: #C9A84C;
+    letter-spacing: 1px;
+  }
+  .org-sub {
+    font-size: 10px;
+    color: rgba(201,168,76,0.6);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: block;
+  }
+  
+  .form-card {
+    background: rgba(255,255,255,0.97);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.2);
+  }
+  
+  .form-header {
+    background: linear-gradient(135deg, #8B6914 0%, #C9A84C 50%, #8B6914 100%);
+    padding: 28px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .form-header::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: #fff;
+    font-weight: 700;
+    position: relative; z-index: 1;
+  }
+  .form-date {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    margin-top: 4px;
+    position: relative; z-index: 1;
+  }
+  
+  .form-body {
+    padding: 40px;
+  }
+  
+  .field-group {
+    margin-bottom: 28px;
+  }
+  
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+  }
+  label .required {
+    color: var(--error);
+    margin-left: 2px;
+  }
+  label .hint {
+    font-weight: 400;
+    color: #9CA3AF;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #E5E7EB;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: #111827;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #FAFAFA;
+    outline: none;
+  }
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px rgba(201,168,76,0.12);
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 120px; }
+  
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, #E5E7EB, transparent);
+    margin: 32px 0;
+  }
+  
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--gold-dark);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(201,168,76,0.4), transparent);
+  }
+  
+  /* Upload Zone */
+  .upload-zone {
+    border: 2px dashed #D1D5DB;
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    background: #FAFAFA;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.05);
+  }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-icon { font-size: 36px; margin-bottom: 10px; }
+  .upload-text { font-size: 14px; color: #6B7280; }
+  .upload-text strong { color: var(--gold-dark); }
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .preview-img {
+    width: 100%; aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid rgba(201,168,76,0.3);
+  }
+  
+  /* Submit button */
+  .submit-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #8B6914, #C9A84C, #8B6914);
+    background-size: 200% 100%;
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .submit-btn:hover {
+    background-position: 100% 0;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(139,105,20,0.4);
+  }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  
+  /* Alert */
+  .alert {
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    display: none;
+    margin-bottom: 20px;
+    align-items: center;
+    gap: 10px;
+  }
+  .alert.show { display: flex; }
+  .alert.success { background: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; }
+  .alert.error { background: #FEE2E2; color: #DC2626; border: 1px solid #FECACA; }
+  
+  /* Admin link */
+  .admin-link {
+    text-align: center;
+    margin-top: 24px;
+  }
+  .admin-link a {
+    color: rgba(201,168,76,0.7);
+    font-size: 12px;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .admin-link a:hover { color: var(--gold); }
+
+  .char-counter { font-size: 11px; color: #9CA3AF; text-align: right; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+  
+  <div class="org-header">
+    <div class="org-logo-wrap">
+      <div class="org-logo-icon">⭐</div>
+      <div>
+        <div class="org-name">FIKRI ORGANIZER</div>
+        <span class="org-sub">Legalitas : AHU-0007394-AH.01.14 Tahun 2019</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-header">
+      <div class="form-title">Pembuatan Sertifikat Pengabdian Masyarakat</div>
+      <div class="form-date" id="today-date"></div>
+    </div>
+    
+    <div class="form-body">
+      <div class="alert success" id="alert-success">
+        <span>✅</span>
+        <span id="alert-success-msg"></span>
+      </div>
+      <div class="alert error" id="alert-error">
+        <span>❌</span>
+        <span id="alert-error-msg"></span>
+      </div>
+      
+      <form id="mainForm" novalidate>
+        
+        <h3 class="section-title">Data Penyuluh</h3>
+        
+        <div class="field-group">
+          <label>Nama Lengkap dan Gelar <span class="required">*</span></label>
+          <input type="text" name="nama_lengkap" placeholder="Contoh: Verry Indra Kusuma, AMK" required>
+        </div>
+        
+        <div class="field-group">
+          <label>NIK <span class="required">*</span></label>
+          <input type="text" name="nik" placeholder="16 digit Nomor Induk Kependudukan" maxlength="16" required>
+        </div>
+        
+        <div class="field-group">
+          <label>Profesi <span class="required">*</span></label>
+          <input type="text" name="profesi" placeholder="Contoh: Perawat, Dokter, Bidan" required>
+        </div>
+        
+        <div class="field-group">
+          <label>Alamat Lengkap Tempat Penyuluhan <span class="required">*</span></label>
+          <textarea name="alamat_penyuluhan" placeholder="Contoh: Desa Karangjati, Kec. RT 3/RW 1, Kab. Karawang, Prov. Jawa Barat" rows="3" required></textarea>
+        </div>
+        
+        <div class="divider"></div>
+        <h3 class="section-title">Detail Kegiatan</h3>
+        
+        <div class="field-group">
+          <label>Judul Materi Pendidikan Kesehatan <span class="required">*</span></label>
+          <input type="text" name="judul_materi" placeholder="Contoh: Penyuluhan Kesehatan Tentang Cuci Tangan 6 Langkah" required>
+        </div>
+        
+        <div class="field-group">
+          <label>
+            Nama-Nama Orang Yang Diberikan Penyuluhan <span class="required">*</span>
+            <span class="hint">(Minimal 5 nama, satu nama per baris)</span>
+          </label>
+          <textarea name="nama_peserta_list" id="pesertaInput" placeholder="Muhammad&#10;Siti Wahyudi&#10;Lena Ayudia Yuliana&#10;M. Andang Ramadhan&#10;Ramdiyah&#10;..." rows="10" required></textarea>
+          <div class="char-counter"><span id="peserta-count">0</span> nama terisi</div>
+        </div>
+        
+        <div class="divider"></div>
+        <h3 class="section-title">Foto Dokumentasi</h3>
+        
+        <div class="field-group">
+          <label>Upload Foto Dokumentasi <span class="required">*</span> <span class="hint">(Wajib minimal 1 foto)</span></label>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" name="foto_dokumentasi" id="fotoInput" accept="image/*" multiple>
+            <div class="upload-icon">📸</div>
+            <div class="upload-text">
+              <strong>Klik untuk pilih foto</strong> atau drag & drop<br>
+              Format: JPG, PNG, JPEG — Maks 10MB per file
+            </div>
+            <div class="preview-grid" id="previewGrid"></div>
+          </div>
+        </div>
+        
+        <button type="submit" class="submit-btn" id="submitBtn">
+          ✨ Kirim Data & Buat Sertifikat
+        </button>
+        
+      </form>
+    </div>
+  </div>
+  
+  <div class="admin-link">
+    <a href="/admin">🔐 Login Admin</a>
+  </div>
+  
+</div>
+
+<script>
+  // Date
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const now = new Date();
+  document.getElementById('today-date').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  
+  // Peserta counter
+  const pesertaInput = document.getElementById('pesertaInput');
+  const pesertaCount = document.getElementById('peserta-count');
+  pesertaInput.addEventListener('input', () => {
+    const names = pesertaInput.value.split('\n').map(n => n.trim()).filter(n => n.length > 0);
+    pesertaCount.textContent = names.length;
+    pesertaCount.style.color = names.length >= 5 ? '#16A34A' : '#DC2626';
+  });
+  
+  // Upload preview
+  const fotoInput = document.getElementById('fotoInput');
+  const previewGrid = document.getElementById('previewGrid');
+  const uploadZone = document.getElementById('uploadZone');
+  
+  fotoInput.addEventListener('change', () => {
+    previewGrid.innerHTML = '';
+    Array.from(fotoInput.files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.createElement('img');
+        img.className = 'preview-img';
+        img.src = e.target.result;
+        previewGrid.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+  
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault(); uploadZone.classList.remove('drag-over');
+    fotoInput.files = e.dataTransfer.files;
+    fotoInput.dispatchEvent(new Event('change'));
+  });
+  
+  // Form submit
+  document.getElementById('mainForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    
+    const alertSuccess = document.getElementById('alert-success');
+    const alertError = document.getElementById('alert-error');
+    alertSuccess.classList.remove('show');
+    alertError.classList.remove('show');
+    
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ Mengirim data...';
+    
+    const formData = new FormData(e.target);
+    
+    // Validation
+    const names = formData.get('nama_peserta_list').split('\n').map(n=>n.trim()).filter(n=>n);
+    if (names.length < 5) {
+      alertError.classList.add('show');
+      document.getElementById('alert-error-msg').textContent = 'Minimal 5 nama peserta harus diisi.';
+      submitBtn.disabled = false;
+      submitBtn.textContent = '✨ Kirim Data & Buat Sertifikat';
+      return;
+    }
+    
+    try {
+      const res = await fetch('/submit', { method: 'POST', body: formData });
+      const data = await res.json();
+      
+      if (data.success) {
+        alertSuccess.classList.add('show');
+        document.getElementById('alert-success-msg').textContent = data.message;
+        e.target.reset();
+        previewGrid.innerHTML = '';
+        pesertaCount.textContent = '0';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        alertError.classList.add('show');
+        document.getElementById('alert-error-msg').textContent = data.message;
+      }
+    } catch {
+      alertError.classList.add('show');
+      document.getElementById('alert-error-msg').textContent = 'Terjadi kesalahan. Coba lagi.';
+    }
+    
+    submitBtn.disabled = false;
+    submitBtn.textContent = '✨ Kirim Data & Buat Sertifikat';
+  });
+</script>
+</body>
+</html>

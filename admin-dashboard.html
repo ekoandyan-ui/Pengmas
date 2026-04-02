@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Fikri Organizer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --gold: #C9A84C;
+    --gold-dark: #8B6914;
+    --brown: #5C3D11;
+    --sidebar-bg: #1A0C00;
+    --sidebar-w: 260px;
+  }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F3F4F6;
+    min-height: 100vh;
+    display: flex;
+  }
+  
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--sidebar-bg);
+    min-height: 100vh;
+    position: fixed;
+    left: 0; top: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    border-right: 1px solid rgba(201,168,76,0.15);
+  }
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+  }
+  .sidebar-logo-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: #C9A84C;
+    letter-spacing: 0.5px;
+  }
+  .sidebar-logo-sub {
+    font-size: 10px;
+    color: rgba(201,168,76,0.4);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .sidebar-badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.15);
+    color: #C9A84C;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: 6px;
+  }
+  
+  .sidebar-nav { flex: 1; padding: 20px 0; }
+  .nav-section { padding: 0 16px 8px; }
+  .nav-section-title {
+    font-size: 10px;
+    color: rgba(201,168,76,0.4);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px;
+    border-radius: 10px;
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+    text-decoration: none;
+  }
+  .nav-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .nav-item.active { color: #C9A84C; background: rgba(201,168,76,0.1); }
+  .nav-icon { font-size: 16px; width: 20px; }
+  
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+  }
+  .logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px;
+    background: rgba(220,38,38,0.1);
+    border: 1px solid rgba(220,38,38,0.2);
+    border-radius: 10px;
+    color: #FC8181;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { background: rgba(220,38,38,0.2); }
+  
+  /* MAIN */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  /* TOPBAR */
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid #E5E7EB;
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: #111827;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .badge-count {
+    background: linear-gradient(135deg, #8B6914, #C9A84C);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  
+  /* CONTENT */
+  .content {
+    padding: 32px;
+    flex: 1;
+  }
+  
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid #E5E7EB;
+    transition: transform 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: #111827;
+    font-weight: 700;
+  }
+  .stat-label {
+    font-size: 13px;
+    color: #6B7280;
+    margin-top: 4px;
+  }
+  .stat-card.gold { border-top: 3px solid #C9A84C; }
+  .stat-card.blue { border-top: 3px solid #3B82F6; }
+  .stat-card.green { border-top: 3px solid #10B981; }
+  
+  /* TABLE CARD */
+  .table-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #E5E7EB;
+    overflow: hidden;
+  }
+  .table-card-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #E5E7EB;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .table-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: #111827;
+  }
+  .search-input {
+    padding: 8px 16px;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    width: 240px;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: #C9A84C; }
+  
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    background: #F9FAFB;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  td {
+    padding: 16px;
+    border-bottom: 1px solid #F3F4F6;
+    font-size: 14px;
+    color: #374151;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFAFA; }
+  
+  .td-name { font-weight: 600; color: #111827; }
+  .td-nomor { font-size: 12px; color: #6B7280; font-family: monospace; }
+  
+  /* Action buttons */
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-gold { background: linear-gradient(135deg, #8B6914, #C9A84C); color: white; }
+  .btn-blue { background: #EFF6FF; color: #2563EB; }
+  .btn-blue:hover { background: #DBEAFE; }
+  .btn-green { background: #F0FDF4; color: #16A34A; }
+  .btn-green:hover { background: #DCFCE7; }
+  .btn-red { background: #FEF2F2; color: #DC2626; }
+  .btn-red:hover { background: #FEE2E2; }
+  .btn-orange { background: #FFF7ED; color: #EA580C; }
+  .btn-orange:hover { background: #FFEDD5; }
+  
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #9CA3AF;
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state p { font-size: 15px; }
+  
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    transform: scale(0.95);
+    transition: transform 0.2s;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.3);
+  }
+  .modal-overlay.show .modal { transform: scale(1); }
+  .modal-header {
+    background: linear-gradient(135deg, #8B6914, #C9A84C);
+    padding: 24px 28px;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: #fff;
+  }
+  .modal-close {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-body { padding: 28px; }
+  
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .detail-item { }
+  .detail-item.full { grid-column: 1 / -1; }
+  .detail-label { font-size: 11px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .detail-value { font-size: 15px; color: #111827; font-weight: 500; }
+  
+  .peserta-list {
+    background: #F9FAFB;
+    border-radius: 10px;
+    padding: 16px;
+    max-height: 180px;
+    overflow-y: auto;
+    font-size: 13px;
+    color: #374151;
+    line-height: 2;
+  }
+  .peserta-list-item {
+    display: flex;
+    gap: 10px;
+  }
+  .peserta-num { color: #9CA3AF; min-width: 24px; }
+  
+  .foto-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .foto-grid img {
+    width: 100%; aspect-ratio: 4/3;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #E5E7EB;
+  }
+  
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #E5E7EB;
+  }
+  
+  .loading { text-align: center; padding: 40px; color: #9CA3AF; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <div style="width:36px;height:36px;background:linear-gradient(135deg,#C9A84C,#8B6914);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;">⭐</div>
+      <div>
+        <div class="sidebar-logo-name">FIKRI ORGANIZER</div>
+      </div>
+    </div>
+    <div class="sidebar-logo-sub">Panel Administrasi</div>
+    <span class="sidebar-badge">Admin</span>
+  </div>
+  
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-title">Menu Utama</div>
+      <a href="#" class="nav-item active">
+        <span class="nav-icon">📋</span> Data Peserta
+      </a>
+    </div>
+  </nav>
+  
+  <div class="sidebar-footer">
+    <a href="/admin/logout" class="logout-btn">
+      <span>🚪</span> Keluar
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">Dashboard Administrasi</div>
+    <div class="topbar-right">
+      <span id="total-badge" class="badge-count">0 Data</span>
+      <span style="font-size:13px;color:#6B7280;">Fikri Organizer</span>
+    </div>
+  </div>
+  
+  <div class="content">
+    
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card gold">
+        <div class="stat-icon">📝</div>
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">Total Pengajuan</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value" id="stat-peserta">0</div>
+        <div class="stat-label">Total Peserta</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value" id="stat-today">0</div>
+        <div class="stat-label">Masuk Hari Ini</div>
+      </div>
+    </div>
+    
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <div class="table-card-title">Daftar Data Peserta</div>
+        <input type="text" class="search-input" id="searchInput" placeholder="🔍 Cari nama, profesi...">
+      </div>
+      
+      <div id="tableContainer">
+        <div class="loading">⏳ Memuat data...</div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Detail Data Peserta</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <div class="loading">Memuat...</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header" style="background:linear-gradient(135deg,#7f1d1d,#DC2626);">
+      <div class="modal-title">Hapus Data</div>
+      <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:32px;">
+      <div style="font-size:48px;margin-bottom:16px;">🗑️</div>
+      <p style="font-size:16px;font-weight:600;color:#111827;margin-bottom:8px;">Yakin hapus data ini?</p>
+      <p style="font-size:14px;color:#6B7280;margin-bottom:24px;">Data yang dihapus tidak dapat dikembalikan.</p>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button onclick="closeDeleteModal()" style="padding:10px 24px;border:2px solid #E5E7EB;border-radius:10px;background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;">Batal</button>
+        <button onclick="confirmDelete()" style="padding:10px 24px;border:none;border-radius:10px;background:#DC2626;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let allData = [];
+let deleteTargetId = null;
+const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+async function loadData() {
+  const res = await fetch('/admin/api/peserta');
+  allData = await res.json();
+  renderStats();
+  renderTable(allData);
+}
+
+function renderStats() {
+  document.getElementById('stat-total').textContent = allData.length;
+  const totalPeserta = allData.reduce((sum, p) => sum + (p.nama_peserta?.length || 0), 0);
+  document.getElementById('stat-peserta').textContent = totalPeserta;
+  const today = new Date().toDateString();
+  const todayCount = allData.filter(p => new Date(p.tanggal_submit).toDateString() === today).length;
+  document.getElementById('stat-today').textContent = todayCount;
+  document.getElementById('total-badge').textContent = `${allData.length} Data`;
+}
+
+function renderTable(data) {
+  const container = document.getElementById('tableContainer');
+  if (data.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>Belum ada data yang masuk</p></div>`;
+    return;
+  }
+  container.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Nama & Profesi</th>
+          <th>No. Sertifikat</th>
+          <th>Judul Materi</th>
+          <th>Peserta</th>
+          <th>Tanggal</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${data.map((p, i) => `
+          <tr>
+            <td>${i+1}</td>
+            <td>
+              <div class="td-name">${p.nama_lengkap}</div>
+              <div style="font-size:12px;color:#6B7280;">${p.profesi}</div>
+            </td>
+            <td><span class="td-nomor">${p.nomor_sertifikat}</span></td>
+            <td style="max-width:180px;font-size:13px;">${p.judul_materi}</td>
+            <td style="text-align:center;"><span style="background:#EFF6FF;color:#2563EB;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;">${p.nama_peserta?.length || 0}</span></td>
+            <td style="font-size:12px;color:#6B7280;white-space:nowrap;">${formatDate(p.tanggal_submit)}</td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-gold" onclick="viewDetail('${p.id}')">👁 Detail</button>
+                <a class="btn btn-blue" href="/admin/download/sertifikat/${p.id}" target="_blank">📜 Sertifikat</a>
+                <a class="btn btn-green" href="/admin/download/daftar-hadir/${p.id}" target="_blank">📋 Hadir</a>
+                <button class="btn btn-red" onclick="deleteData('${p.id}')">🗑</button>
+              </div>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+// Search
+document.getElementById('searchInput').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  const filtered = allData.filter(p => 
+    p.nama_lengkap.toLowerCase().includes(q) ||
+    p.profesi.toLowerCase().includes(q) ||
+    p.judul_materi.toLowerCase().includes(q) ||
+    p.nomor_sertifikat.toLowerCase().includes(q)
+  );
+  renderTable(filtered);
+});
+
+// View detail
+async function viewDetail(id) {
+  document.getElementById('detailModal').classList.add('show');
+  document.getElementById('modalBody').innerHTML = '<div class="loading">⏳ Memuat...</div>';
+  
+  const res = await fetch(`/admin/api/peserta/${id}`);
+  const p = await res.json();
+  
+  const fotoHTML = p.foto_dokumentasi?.length > 0
+    ? `<div class="foto-grid">${p.foto_dokumentasi.map(f => `<img src="/uploads/${f}" onerror="this.style.display='none'">`).join('')}</div>`
+    : '<p style="color:#9CA3AF;font-size:13px;">Tidak ada foto</p>';
+  
+  document.getElementById('modalBody').innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="detail-label">Nama Lengkap & Gelar</div>
+        <div class="detail-value">${p.nama_lengkap}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">NIK</div>
+        <div class="detail-value" style="font-family:monospace;">${p.nik}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Profesi</div>
+        <div class="detail-value">${p.profesi}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">No. Sertifikat</div>
+        <div class="detail-value" style="font-family:monospace;font-size:13px;">${p.nomor_sertifikat}</div>
+      </div>
+      <div class="detail-item full">
+        <div class="detail-label">Alamat Tempat Penyuluhan</div>
+        <div class="detail-value">${p.alamat_penyuluhan}</div>
+      </div>
+      <div class="detail-item full">
+        <div class="detail-label">Judul Materi</div>
+        <div class="detail-value">${p.judul_materi}</div>
+      </div>
+      <div class="detail-item full">
+        <div class="detail-label">Daftar Peserta (${p.nama_peserta?.length || 0} orang)</div>
+        <div class="peserta-list">
+          ${(p.nama_peserta || []).map((n,i) => `<div class="peserta-list-item"><span class="peserta-num">${i+1}.</span><span>${n}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="detail-item full">
+        <div class="detail-label">Foto Dokumentasi (${p.foto_dokumentasi?.length || 0} foto)</div>
+        ${fotoHTML}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <a class="btn btn-blue" href="/admin/download/sertifikat/${p.id}" target="_blank">📜 Download Sertifikat PDF</a>
+      <a class="btn btn-green" href="/admin/download/daftar-hadir/${p.id}" target="_blank">📋 Download Daftar Hadir PDF</a>
+      <button class="btn btn-red" onclick="closeModal();deleteData('${p.id}')">🗑️ Hapus Data</button>
+    </div>
+  `;
+}
+
+function closeModal() {
+  document.getElementById('detailModal').classList.remove('show');
+}
+
+function deleteData(id) {
+  deleteTargetId = id;
+  document.getElementById('deleteModal').classList.add('show');
+}
+
+function closeDeleteModal() {
+  document.getElementById('deleteModal').classList.remove('show');
+  deleteTargetId = null;
+}
+
+async function confirmDelete() {
+  if (!deleteTargetId) return;
+  await fetch(`/admin/api/peserta/${deleteTargetId}`, { method: 'DELETE' });
+  closeDeleteModal();
+  loadData();
+}
+
+// Close modal on overlay click
+document.getElementById('detailModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeModal(); });
+document.getElementById('deleteModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeDeleteModal(); });
+
+// Init
+loadData();
+setInterval(loadData, 30000); // auto refresh every 30s
+</script>
+</body>
+</html>
